@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>東京動漫花火行 APP</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 2px 4px rgba(0,0,0,0.05);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: calc(70px + var(--safe-bottom));
+        }
+
+        /* Top Banner */
+        .header-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 24px 16px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--accent);
+        }
+        .header-banner h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .header-banner p {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+        .header-banner::after {
+            content: '🗼✨';
+            position: absolute;
+            bottom: -5px;
+            right: 15px;
+            font-size: 2.5rem;
+            opacity: 0.15;
+        }
+
+        /* Container & Tabs Container */
+        .container {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Day Selector for Schedule */
+        .day-selector {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar {
+            display: none;
+        }
+        .day-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            background-color: #cbd5e1;
+            color: var(--primary);
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .day-btn.active {
+            background-color: var(--accent);
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+
+        .day-schedule {
+            display: none;
+        }
+        .day-schedule.active {
+            display: block;
+        }
+
+        /* Timeline Card Layout */
+        .timeline-item {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            position: relative;
+        }
+        .timeline-item.highlight {
+            border-left-color: var(--accent);
+            background-color: #fffbeb;
+        }
+        .time-badge {
+            display: inline-block;
+            background-color: #f1f5f9;
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .timeline-item.highlight .time-badge {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+        .item-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .item-desc {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+        .item-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: #fafafa;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px dashed var(--border);
+        }
+
+        /* Buttons */
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+            box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+        }
+        .map-btn::before {
+            content: '📍';
+            margin-right: 4px;
+        }
+
+        /* Table Design for Budget/Transport */
+        .info-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+        .info-card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            border-left: 4px solid var(--accent);
+            padding-left: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* List Styling */
+        .styled-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .styled-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        .styled-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--primary);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+        }
+        .nav-item .icon {
+            font-size: 1.3rem;
+            transition: transform 0.2s;
+        }
+        .nav-item.active {
+            color: var(--accent);
+        }
+        .nav-item.active .icon {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header-banner">
+        <h1>東京動漫花火雙人行</h1>
+        <p>2026/09/26 - 10/02 • 7天6夜浪漫聖地巡禮</p>
+    </div>
+
+    <div class="container">
+
+        <!-- TAB 1: 每日行程 -->
+        <div id="tab-schedule" class="tab-content active">
+            <div class="day-selector">
+                <button class="day-btn active" onclick="switchDay(1)">D1 (9/26)</button>
+                <button class="day-btn" onclick="switchDay(2)">D2 (9/27)</button>
+                <button class="day-btn" onclick="switchDay(3)">D3 (9/28)</button>
+                <button class="day-btn" onclick="switchDay(4)">D4 (9/29)</button>
+                <button class="day-btn" onclick="switchDay(5)">D5 (9/30)</button>
+                <button class="day-btn" onclick="switchDay(6)">D6 (10/1)</button>
+                <button class="day-btn" onclick="switchDay(7)">D7 (10/2)</button>
+            </div>
+
+            <!-- Day 1 -->
+            <div id="day1" class="day-schedule active">
+                <div class="timeline-item">
+                    <span class="time-badge">06:30 - 08:30</span>
+                    <div class="item-title">✈️ 抵達東京成田機場 T1</div>
+                    <div class="item-desc">通關後搭乘【京成電鐵 Skyliner】直達日暮里站，轉乘 JR 山手線前往新宿站。</div>
+                </div>
+                <div class="timeline-item highlight">
+                    <span class="time-badge">08:30 - 09:00</span>
+                    <div class="item-title">🧳 新宿站行李精準寄放</div>
+                    <div class="item-desc">1. 首選：東口地下 B1 或新南改札 Coin Locker (可嗶西瓜卡，約 ¥700-¥900)。<br>2. 備選：南口バスタ新宿 3F 人工寄放所。<br>3. 推薦提前下載「ecbo cloak」APP 預約。</div>
+                    <a href="https://maps.google.com/?q=Shinjuku+Station" target="_blank" class="map-btn">導航至新宿站</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">09:00 - 14:30</span>
+                    <div class="item-title">⛩️ 新宿購物與花園神社巡禮</div>
+                    <div class="item-desc">參拜隱身在繁華商圈中的【花園神社】，接著進攻【GU / Uniqlo 新宿東口店】。</div>
+                    <div class="item-meta">🍔 午餐推薦：NO MEAT, NO LIFE. 或 長春館 (平價燒肉)</div>
+                    <a href="https://maps.google.com/?q=Hanazono+Shrine" target="_blank" class="map-btn">導航至花園神社</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">14:30 - 17:00</span>
+                    <div class="item-title">🏨 飯店 Check-in ＆ 關鍵補眠</div>
+                    <div class="item-desc">新宿搭山手線 2 站到高田馬場站。15:00 準時辦理入住。紅眼航班極度消耗體力，務必小睡 2 小時，為晚上的花火大會蓄力！</div>
+                    <a href="https://maps.google.com/?q=1-31-8+Takadanobaba+Shinjuku" target="_blank" class="map-btn">導航至飯店</a>
+                </div>
+                <div class="timeline-item highlight">
+                    <span class="time-badge">17:00 - 20:30</span>
+                    <div class="item-title">🎆 重頭戲：北區花火大會</div>
+                    <div class="item-desc">高田馬場搭山手線至巢鴨，轉地鐵南北線至「赤羽岩淵站」，步行至荒川河川敷（岩淵水門）。18:30 - 19:30 施放。</div>
+                    <div class="item-meta">🍢 晚餐：花火會場屋台小吃（章魚燒、炒麵、唐揚雞）</div>
+                    <a href="https://maps.google.com/?q=Iwabuchi+Sluice" target="_blank" class="map-btn">導航至花火會場</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">20:30 - 22:30</span>
+                    <div class="item-title">🍺 赤羽一番街昭和風居酒屋</div>
+                    <div class="item-desc">散場人潮多，先去車站旁一番街享用宵夜，等熱潮退去再搭車回高田馬場。</div>
+                </div>
+            </div>
+
+            <!-- Day 2 -->
+            <div id="day2" class="day-schedule">
+                <div class="timeline-item">
+                    <span class="time-badge">10:00 - 13:00</span>
+                    <div class="item-title">🧸 中野百老匯</div>
+                    <div class="item-desc">高田馬場搭 JR 中央總武線至中野站。二手公仔、復古玩具、動漫周邊挖寶天堂（Mandarake 必逛）。</div>
+                    <a href="https://maps.google.com/?q=Nakano+Broadway" target="_blank" class="map-btn">導航至中野百老匯</a>
+                </div>
+                <div class="timeline-item highlight">
+                    <span class="time-badge">14:30 - 21:00</span>
+                    <div class="item-title">🕹️ 澀谷潮流中心 ＆ C-pla 扭蛋</div>
+                    <div class="item-desc">主攻【#C-pla 澀谷店】萬胞扭蛋牆！接著逛澀谷 PARCO 6樓（任天堂、寶可夢、Capcom 旗艦店）與 MEGA 唐吉訶德。</div>
+                    <div class="item-meta">🥩 晚餐推薦：極味屋漢堡排 或 敘敘苑燒肉</div>
+                    <a href="https://maps.google.com/?q=C-pla+Shibuya" target="_blank" class="map-btn">導航至#C-pla澀谷</a>
+                </div>
+            </div>
+
+            <!-- Day 3 -->
+            <div id="day3" class="day-schedule">
+                <div class="timeline-item highlight">
+                    <span class="time-badge">08:30 - 12:00</span>
+                    <div class="item-title">🌊 鐮倉平日避人潮一日遊</div>
+                    <div class="item-desc">新宿購買「江之島-鐮倉周遊券」，搭小田急至藤澤轉江之電。平日造訪「鐮倉高校前」拍平交道最舒適！</div>
+                    <a href="https://maps.google.com/?q=Kamakurakoko-Mae+Station" target="_blank" class="map-btn">導航至鐮倉高校前</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">12:00 - 14:00</span>
+                    <div class="item-title">🍱 鐮倉小町通逛街 ＆ 午餐</div>
+                    <div class="item-desc">小町通街邊小吃（玉子燒、炸肉餅）。午餐吃在地名物「鐮倉 釜飯 かまかま」吻仔魚飯。</div>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">14:00 - 18:30</span>
+                    <div class="item-title">⛩️ 江之島全攻略（不上大佛）</div>
+                    <div class="item-desc">漫步青銅鳥居、江島神社求財，黃昏在「稚兒之淵」欣賞海景夕陽與富士山。</div>
+                    <a href="https://maps.google.com/?q=Enoshima+Shrine" target="_blank" class="map-btn">導航至江島神社</a>
+                </div>
+            </div>
+
+            <!-- Day 4 -->
+            <div id="day4" class="day-schedule">
+                <div class="timeline-item">
+                    <span class="time-badge">09:30 - 11:30</span>
+                    <div class="item-title">🎬 須賀神社（你的名字聖地）</div>
+                    <div class="item-desc">搭東西線至四谷三丁目站。朝聖電影結尾最經典的紅色扶手階梯，平日早晨完全免排隊！</div>
+                    <a href="https://maps.google.com/?q=Suga+Shrine" target="_blank" class="map-btn">導航至須賀神社</a>
+                </div>
+                <div class="timeline-item highlight">
+                    <span class="time-badge">12:00 - 21:00</span>
+                    <div class="item-title">⚡ 秋葉原動漫購物大滿足</div>
+                    <div class="item-desc">必逛：無線電會館 (Radio Kaikan)、秋葉原 Gachapon Hall。周邊還有 3COINS、GU、友都八喜。</div>
+                    <div class="item-meta">🐣 午餐：鳥つね自然洞 (極品親子丼)<br>🍜 晚餐：麵屋武藏 武仁 或 麵屋 遙</div>
+                    <a href="https://maps.google.com/?q=Akihabara+Radio+Kaikan" target="_blank" class="map-btn">導航至無線電會館</a>
+                </div>
+            </div>
+
+            <!-- Day 5 -->
+            <div id="day5" class="day-schedule">
+                <div class="timeline-item">
+                    <span class="time-badge">09:30 - 11:30</span>
+                    <div class="item-title">🌲 明治神宮巨木森林</div>
+                    <div class="item-desc">搭山手線至原宿站。漫步碎石子路、觀賞大鳥居，享受東京最大的都市綠肺。</div>
+                    <a href="https://maps.google.com/?q=Meiji+Jingu" target="_blank" class="map-btn">導航至明治神宮</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">11:30 - 18:30</span>
+                    <div class="item-title">🛍️ 原宿、表參道、澀谷雜貨掃貨</div>
+                    <div class="item-desc">竹下通逛街，下午專攻生活雜貨：3COINS OOOPS!、LOFT、Muji 及平價服飾。</div>
+                    <div class="item-meta">🍜 午餐：AFURI 阿夫利拉麵 (柚子鹽風味)</div>
+                </div>
+            </div>
+
+            <!-- Day 6 -->
+            <div id="day6" class="day-schedule">
+                <div class="timeline-item highlight">
+                    <span class="time-badge">10:00 - 16:30</span>
+                    <div class="item-title">☔ 雨天首選：東京車站一番街</div>
+                    <div class="item-desc">全室內不淋雨！包含東京動漫人物街（寶可夢、蠟筆小新等限定店）、甜點樂園。</div>
+                    <div class="item-meta">🍜 午餐：東京拉麵街「六厘舍」沾麵 或「斑鳩拉麵」</div>
+                    <a href="https://maps.google.com/?q=First+Avenue+Tokyo+Station" target="_blank" class="map-btn">導航至東京車站一番街</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">16:30 - 21:30</span>
+                    <div class="item-title">🥩 瘋狂購物補刀 ＆ 畢業燒肉餐</div>
+                    <div class="item-desc">可去池袋或回秋葉原把沒買齊的公仔與衣服補齊。</div>
+                    <div class="item-meta">👑 晚餐大餐：土古里山形牛燒肉吃到飽 或 肉之萬世</div>
+                </div>
+            </div>
+
+            <!-- Day 7 -->
+            <div id="day7" class="day-schedule">
+                <div class="timeline-item highlight">
+                    <span class="time-badge">09:00 - 09:30</span>
+                    <div class="item-title">🧳 上野站行李寄放 (不走回頭路)</div>
+                    <div class="item-desc">辦理退房，直接拉行李搭山手線到「上野站」寄放於置物櫃。確保最後一天雙手空空輕鬆玩！</div>
+                    <a href="https://maps.google.com/?q=Ueno+Station" target="_blank" class="map-btn">導航至上野站</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">09:30 - 16:30</span>
+                    <div class="item-title">🍬 阿美橫町最後瘋狂大採購</div>
+                    <div class="item-desc">進攻全東京最便宜的藥妝店及「二木的菓子」零食大本營，一次補足伴手禮！</div>
+                    <div class="item-meta">🍜 午餐：一蘭拉麵 或 名代宇奈とと平價鰻魚飯</div>
+                    <a href="https://maps.google.com/?q=Ameyoko" target="_blank" class="map-btn">導航至阿美橫町</a>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-badge">16:30 - 21:15</span>
+                    <div class="item-title">⚡ 搭乘 Skyliner 前往機場</div>
+                    <div class="item-desc">17:00 京成上野站搭乘 Skyliner 直達機場 T1 (41分鐘)，18:30 前報到。21:15 酷航起飛返台。</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: 交通 -->
+        <div id="tab-transport" class="tab-content">
+            <div class="info-card">
+                <h2>核心交通卡/券</h2>
+                <table style="width:100%;">
+                    <tr><th>種類</th><th>使用範圍/方式</th><th>預估費用</th></tr>
+                    <tr><td><b>手機 Suica</b></td><td>全程市區地鐵、JR、自動販賣機、置物櫃</td><td>Apple Pay 隨時儲值</td></tr>
+                    <tr><td><b>Skyliner</b></td><td>成田機場 ↔ 日暮里/上野 來回</td><td>¥5,270 /人</td></tr>
+                    <tr><td><b>鐮倉周遊券</b></td><td>新宿-藤澤小田急來回 + 江之電無限搭乘</td><td>¥1,640 /人</td></tr>
+                </table>
+            </div>
+            <div class="info-card">
+                <h2>航班提醒</h2>
+                <p><b>去程：樂桃航空 09/26</b><br>TPE T1 02:00 → NRT T1 06:30 (紅眼)</p><br>
+                <p><b>回程：酷航 10/02</b><br>NRT T1 21:15 → TPE T1 23:55 (晚回)</p>
+            </div>
+        </div>
+
+        <!-- TAB 3: 住宿 -->
+        <div id="tab-hotel" class="tab-content">
+            <div class="info-card">
+                <h2>飯店資訊</h2>
+                <p><b>高田馬場ダイカンプラザ921</b></p>
+                <p style="color: var(--text-muted); font-size:0.85rem; margin: 4px 0 12px 0;">〒169-0075 東京都新宿区高田馬場1-31-8</p>
+                <p>⏰ <b>Check-in：</b>9/26 15:00 (預計)</p>
+                <p>⏰ <b>Check-out：</b>10/2 10:00</p>
+                <a href="https://maps.google.com/?q=1-31-8+Takadanobaba+Shinjuku" target="_blank" class="map-btn">開啟地圖導航</a>
+            </div>
+        </div>
+
+        <!-- TAB 4: 行李 -->
+        <div id="tab-luggage" class="tab-content">
+            <div class="info-card">
+                <h2>🧳 必備行李清單</h2>
+                <ul class="styled-list">
+                    <li>護照 (效期大於6個月)</li>
+                    <li>超好走路的休閒鞋 (每日1.5萬步起跳)</li>
+                    <li>大容量折疊副包 (手提上飛機裝公仔)</li>
+                    <li>高容量行動電源 (第一天紅眼極需要)</li>
+                    <li>日幣現金 (部分扭蛋機與花火屋台不收刷卡)</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h2>🌐 實用資訊</h2>
+                <p><b>網路：</b>建議購買 eSIM (Docomo 或 Softbank 原生線路)。</p>
+                <p><b>換匯：</b>雙人建議準備 ¥50,000 現金應付扭蛋、小吃與置物櫃。</p>
+            </div>
+        </div>
+
+        <!-- TAB 5: 預算 -->
+        <div id="tab-budget" class="tab-content">
+            <div class="info-card">
+                <h2>💰 雙人基本預估花費 (不含購物/機酒)</h2>
+                <table>
+                    <tr><th>項目</th><th>預估花費 (日圓)</th><th>備註</th></tr>
+                    <tr><td>大眾交通</td><td>約 ¥20,000</td><td>含 Skyliner、周遊券、地鐵</td></tr>
+                    <tr><td>正餐小吃</td><td>約 ¥70,000</td><td>含頂級燒肉吃到飽、親子丼</td></tr>
+                    <tr><td>雜項門票</td><td>約 ¥10,000</td><td>置物櫃、飲料、御守</td></tr>
+                    <tr style="font-weight: bold; background:#fef3c7;"><td>總計</td><td>約 ¥100,000</td><td>折合台幣約 $21,500</td></tr>
+                </table>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:12px;">* 扭蛋一次約 ¥300-¥500，公仔服飾購物預算建議另抓 1.5萬 - 3萬台幣。</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab(this, 'tab-schedule')">
+            <span class="icon">🗓️</span><span>行程</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this, 'tab-transport')">
+            <span class="icon">🚇</span><span>交通</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this, 'tab-hotel')">
+            <span class="icon">🏨</span><span>住宿</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this, 'tab-luggage')">
+            <span class="icon">🧳</span><span>行李</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this, 'tab-budget')">
+            <span class="icon">💰</span><span>預算</span>
+        </button>
+    </div>
+
+    <script>
+        function switchTab(button, tabId) {
+            // Update Active Nav Button
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            // Update Active Content Tab
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // Scroll to top automatically
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function switchDay(dayNum) {
+            // Update Active Day Button
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update Active Day Schedule
+            document.querySelectorAll('.day-schedule').forEach(sched => sched.classList.remove('active'));
+            document.getElementById('day1').parentNode.children[dayNum].classList.add('active');
+        }
+        
+        // Dynamic index helper because of template structure
+        function switchDay(dayNum) {
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            const buttons = document.querySelectorAll('.day-btn');
+            buttons[dayNum-1].classList.add('active');
+
+            document.querySelectorAll('.day-schedule').forEach((sched, index) => {
+                if(index === (dayNum-1)) {
+                    sched.classList.add('active');
+                } else {
+                    sched.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
